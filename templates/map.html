@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateAxis | Smart Property Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{
+margin:0;
+background:#020617;
+font-family:system-ui;
+color:white;
+overflow:hidden;
+}
+
+#map{
+position:absolute;
+top:0;
+bottom:0;
+right:0;
+left:320px;
+}
+
+.sidebar{
+position:absolute;
+left:0;
+top:0;
+bottom:0;
+width:320px;
+background:#020617;
+border-right:1px solid #0ea5e9;
+padding:20px;
+overflow:auto;
+}
+
+.card{
+background:#020617;
+border:1px solid #0ea5e9;
+padding:12px;
+border-radius:12px;
+margin-bottom:10px;
+cursor:pointer;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:6px;
+margin-bottom:10px;
+border-radius:8px;
+background:#020617;
+border:1px solid #334155;
+color:white;
+}
+
+button{
+background:#06b6d4;
+color:black;
+padding:10px;
+border:none;
+border-radius:10px;
+width:100%;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#22d3ee;
+}
+
+.badge{
+font-size:10px;
+padding:3px 8px;
+border-radius:20px;
+}
+
+.sale{background:#065f46}
+.rent{background:#1e3a8a}
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+
+<h2 class="text-xl font-bold mb-2">EstateAxis Map</h2>
+<p class="text-xs text-gray-400 mb-4">Find verified properties visually</p>
+
+<input id="searchBox" placeholder="Search city / title"/>
+
+<select id="typeFilter">
+<option value="">All Type</option>
+<option value="House">House</option>
+<option value="Apartment">Apartment</option>
+<option value="Villa">Villa</option>
+<option value="Plot">Plot</option>
+<option value="Commercial">Commercial</option>
+</select>
+
+<button onclick="locateUser()">📍 My Location</button>
+
+<hr class="my-4 border-slate-700">
+
+<div id="propertyList"></div>
+
+</div>
+
+<div id="map"></div>
+
+<script>
+
+var map = L.map('map').setView([18.5204,73.8567], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+maxZoom: 19
+}).addTo(map);
+
+let markers = []
+
+let properties = []
+const cityCoordinates = {
+Pune: [18.5204, 73.8567],
+Mumbai: [19.0760, 72.8777],
+Delhi: [28.6139, 77.2090],
+Bengaluru: [12.9716, 77.5946]
+}
+
+function renderProperties(){
+
+let list = document.getElementById("propertyList")
+list.innerHTML=""
+
+markers.forEach(m=>map.removeLayer(m))
+markers=[]
+
+let search = document.getElementById("searchBox").value.toLowerCase()
+let filter = document.getElementById("typeFilter").value
+
+properties.forEach(p=>{
+
+if(search && !p.title.toLowerCase().includes(search) && !p.city.toLowerCase().includes(search)) return
+if(filter && p.type!=filter) return
+
+let badge = "sale"
+
+let card = document.createElement("div")
+card.className="card"
+
+card.innerHTML=`
+<div class="flex justify-between">
+<b>${p.title}</b>
+<span class="badge ${badge}">${p.type || "sale"}</span>
+</div>
+<div class="text-xs text-gray-400">${p.city}</div>
+<div class="text-cyan-400">₹${p.price}</div>
+${p.verified?'<div class="text-green-400 text-xs">Verified</div>':''}
+`
+
+card.onclick=()=>{
+let coordinates = cityCoordinates[p.city] || [18.5204, 73.8567]
+map.setView(coordinates,15)
+}
+
+list.appendChild(card)
+
+let coordinates = cityCoordinates[p.city] || [18.5204, 73.8567]
+let marker = L.marker(coordinates).addTo(map)
+.bindPopup(`
+<b>${p.title}</b><br>
+${p.city}<br>
+₹${p.price}<br>
+${p.verified?'Verified':'Pending'}
+`)
+
+markers.push(marker)
+
+})
+
+}
+
+fetch('/api/properties')
+	.then(response => response.ok ? response.json() : [])
+	.then(data => { properties = data; renderProperties() })
+	.catch(() => renderProperties())
+
+document.getElementById("searchBox").addEventListener("keyup",renderProperties)
+document.getElementById("typeFilter").addEventListener("change",renderProperties)
+
+function locateUser(){
+map.locate({setView:true,maxZoom:16})
+}
+
+map.on('locationfound', function(e){
+L.marker(e.latlng).addTo(map)
+.bindPopup("You are here")
+})
+
+map.on("click",function(e){
+
+let lat = e.latlng.lat
+let lng = e.latlng.lng
+
+L.marker([lat,lng]).addTo(map)
+.bindPopup("New Property Location")
+
+})
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Property | EstateAxis</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap');
+
+body{
+background:linear-gradient(-45deg,#050505,#0a0a1a,#1a0a2e,#050505);
+background-size:400% 400%;
+animation:bg 14s ease infinite;
+font-family:'Rajdhani',sans-serif;
+color:#e2e8f0;
+margin:0;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.container{
+max-width:600px;
+margin:80px auto;
+padding:30px;
+background:rgba(0,0,0,0.6);
+border-radius:20px;
+text-align:center;
+}
+
+h1{
+font-family:'Orbitron';
+}
+
+.btn{
+display:block;
+width:80%;
+margin:15px auto;
+padding:15px;
+border-radius:25px;
+border:1px solid cyan;
+background:transparent;
+color:white;
+text-decoration:none;
+cursor:pointer;
+font-size:16px;
+}
+
+.btn:hover{
+background:cyan;
+color:black;
+}
+
+.payment-box{
+margin-top:30px;
+}
+
+.note{
+margin-top:20px;
+font-size:14px;
+opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Complete Your Purchase</h1>
+
+<h3>{{p.title}}</h3>
+<p>₹{{p.price}}</p>
+
+<div class="payment-box">
+
+<h2>Select Payment Method</h2>
+
+<!-- PhonePe -->
+<a href="upi://pay?pa=yourphonepe@upi&pn=EstateAxis&am={{p.price}}&cu=INR" class="btn">
+Pay with PhonePe
+</a>
+
+<!-- Google Pay -->
+<a href="upi://pay?pa=yourgpay@upi&pn=EstateAxis&am={{p.price}}&cu=INR" class="btn">
+Pay with Google Pay
+</a>
+
+<!-- Manual Payment Option -->
+<form method="POST" action="/book/{{p.id}}">
+<button class="btn" type="submit">
+Confirm Booking
+</button>
+</form>
+
+</div>
+
+
+<a href="/" class="btn">← Back to Home</a>
+
+</div>
+
+</body>
+</html>

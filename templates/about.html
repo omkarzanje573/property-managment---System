@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateAxis - About Us</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+/* MODERN CITY BACKGROUND */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+    linear-gradient(135deg, rgba(0,0,0,.75), rgba(0,0,0,.85)),
+    url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=80");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -2;
+}
+
+/* GLASS PREMIUM CARD */
+.card {
+    width: 450px;
+    padding: 40px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.5),
+    0 0 50px rgba(0,255,255,0.15);
+    text-align: center;
+    transition: 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+    0 15px 50px rgba(0,0,0,0.6),
+    0 0 70px rgba(0,255,255,0.25);
+}
+
+/* TEXT */
+h2 {
+    font-size: 26px;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+}
+
+h3 {
+    color: #00f0ff;
+    margin-top: 0;
+}
+
+p {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.6;
+    text-align: justify;
+}
+
+.contact-info {
+    text-align: center;
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(0, 240, 255, 0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.contact-info p {
+    text-align: center;
+    margin: 0;
+    color: white;
+}
+
+a {
+    color: #00f0ff;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.back-link {
+    margin-top: 25px;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>ESTATEAXIS</h2>
+<h3>About Us</h3>
+
+<p>
+Welcome to <strong>EstateAxis</strong>! We are a premier real estate platform designed to seamlessly connect buyers, sellers, and property enthusiasts. 
+</p>
+<p>
+Our mission is to simplify the property hunting and selling experience by providing an intuitive, secure, and modern interface. Whether you are looking for your dream home, an apartment, or trying to sell a commercial property, EstateAxis is your trusted partner in navigating the real estate market.
+</p>
+
+<div class="contact-info">
+    <p>For any queries, contact our Admin / Real Estate Manager:</p>
+    <a href="tel:7058307853" style="font-size: 18px; font-weight: bold; margin-top: 8px;">📞 7058307853</a>
+</div>
+
+<a href="/register" class="back-link">← Back to Register</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateAxis | Admin Panel</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap');
+
+body{
+    background: linear-gradient(-45deg,#020617,#020617,#020617,#0a0a1a,#020617);
+    background-size:400% 400%;
+    animation:bg 18s ease infinite;
+    font-family:Rajdhani,sans-serif;
+    color:#e2e8f0;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+.font-cyber{font-family:Orbitron,sans-serif}
+
+.glass{
+    background:rgba(15,15,30,.75);
+    backdrop-filter:blur(14px);
+    border:1px solid rgba(0,255,255,.08);
+    box-shadow:0 0 25px rgba(0,0,0,.6);
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 1px solid rgba(0,255,255,.08);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    background: rgba(15,15,40,.9);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+th{
+    text-align:left;
+    padding:14px;
+    color:#00f3ff;
+    border-bottom:1px solid rgba(0,255,255,.1);
+    font-size:11px;
+    letter-spacing:1px;
+}
+
+td{
+    padding:14px;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.badge{
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.badge-green{background:rgba(0,255,150,.15);color:#00ff96}
+.badge-red{background:rgba(255,80,80,.15);color:#ff6b6b}
+.badge-yellow{background:rgba(255,200,0,.15);color:#ffd000}
+.badge-blue{background:rgba(0,180,255,.15);color:#00b4ff}
+.badge-purple{background:rgba(188,19,254,.15);color:#bc13fe}
+
+.action-btn{
+    padding:6px 14px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:bold;
+    cursor:pointer;
+    border:none;
+}
+
+.btn-verify{background:rgba(0,255,150,.15);color:#00ff96;}
+.btn-delete{background:rgba(255,80,80,.15);color:#ff6b6b;}
+.btn-book{background:rgba(0,180,255,.15);color:#00b4ff;}
+
+.search{
+    background:#020617;
+    border:1px solid rgba(0,255,255,.2);
+    padding:10px;
+    border-radius:10px;
+    width:300px;
+    color:white;
+}
+
+/* Hide inactive tabs */
+.tab-section {
+    display: none;
+}
+
+.tab-section.active {
+    display: block;
+    animation: fadeIn 0.4s ease forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="pt-24 px-6 pb-10 max-w-7xl mx-auto">
+
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="font-cyber text-2xl">
+            ADMIN <span class="text-cyan-400">DASHBOARD</span>
+        </h2>
+        <a href="/" class="action-btn btn-book">Back to Home</a>
+    </div>
+
+    <a href="/add_property" class="action-btn btn-book inline-block mb-6">Add Property</a>
+
+    <!-- INTERACTIVE STATS TABS -->
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-10">
+        
+        <div class="glass p-5 stat-card hover:border-cyan-400" onclick="switchView('users', 'all')">
+            <p>TOTAL USERS</p>
+            <p class="text-2xl text-cyan-400">{{stats.total_users}}</p>
+        </div>
+
+        <div class="glass p-5 stat-card hover:border-purple-400" onclick="switchView('properties', 'all')">
+            <p>PROPERTIES</p>
+            <p class="text-2xl text-purple-400">{{stats.total_properties}}</p>
+        </div>
+
+        <div class="glass p-5 stat-card hover:border-green-400" onclick="switchView('properties', 'verified')">
+            <p>VERIFIED</p>
+            <p class="text-2xl text-green-400">{{stats.verified}}</p>
+        </div>
+
+        <div class="glass p-5 stat-card hover:border-yellow-400" onclick="switchView('properties', 'booked')">
+            <p>BOOKINGS</p>
+            <p class="text-2xl text-yellow-400">{{stats.total_bookings}}</p>
+        </div>
+        
+        <div class="glass p-5 stat-card hover:border-blue-400" onclick="switchView('feedbacks', 'all')">
+            <p>FEEDBACKS</p>
+            <p class="text-2xl text-blue-400">{{stats.total_feedbacks}}</p>
+        </div>
+
+        <div class="glass p-5 stat-card hover:border-gray-400" onclick="alert('Revenue tracking module coming soon!')">
+            <p>REVENUE</p>
+            <p class="text-2xl text-gray-400">N/A</p>
+        </div>
+    </div>
+
+
+    <!-- PROPERTIES SECTION -->
+    <div id="section-properties" class="tab-section active">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-cyber text-purple-400" id="property-title">Viewing: All Properties</h3>
+            <input type="text" id="propertySearch" placeholder="Search property..." class="search" />
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden">
+            <table id="propertyTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>TITLE</th>
+                        <th>CITY</th>
+                        <th>PRICE</th>
+                        <th>TYPE</th>
+                        <th>STATUS</th>
+                        <th>VERIFIED</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in properties %}
+                    <tr>
+                        <td>#{{p.id}}</td>
+                        <td>{{p.title}}</td>
+                        <td>{{p.city}}</td>
+                        <td>₹{{p.price}}</td>
+                        <td>{{p.property_type}}</td>
+                        <td class="status-col">
+                            <span class="badge {% if p.status=='available' %}badge-green{% else %}badge-red{% endif %}">
+                                {{p.status}}
+                            </span>
+                        </td>
+                        <td class="verified-col">
+                            {% if p.verified %}
+                            <span class="badge badge-green">Verified</span>
+                            {% else %}
+                            <span class="badge badge-yellow">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not p.verified %}
+                            <form method="POST" action="/api/admin/verify/{{p.id}}" class="inline-block">
+                                <button class="action-btn btn-verify">Verify</button>
+                            </form>
+                            {% endif %}
+                            <form method="POST" action="/api/admin/delete-property/{{p.id}}" onsubmit="return confirm('Delete this property?');" class="inline-block">
+                                <button class="action-btn btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- USERS SECTION -->
+    <div id="section-users" class="tab-section">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-cyber text-cyan-400">Viewing: All Users</h3>
+            <input type="text" id="userSearch" placeholder="Search users..." class="search" />
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden">
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>NAME</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th>ROLE</th>
+                        <th>JOINED</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>#{{u.id}}</td>
+                        <td>{{u.name}}</td>
+                        <td>{{u.email}}</td>
+                        <td>{{u.phone}}</td>
+                        <td>
+                            <span class="badge {% if u.role=='admin' %}badge-purple{% elif u.role=='seller' %}badge-blue{% else %}badge-green{% endif %}">
+                                {{u.role}}
+                            </span>
+                        </td>
+                        <td>{{u.created_at.strftime('%d %b %Y')}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- FEEDBACK SECTION -->
+    <div id="section-feedbacks" class="tab-section">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-cyber text-blue-400">Viewing: User Feedbacks</h3>
+            <input type="text" id="feedbackSearch" placeholder="Search feedback..." class="search" />
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden">
+            <table id="feedbackTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>USER NAME</th>
+                        <th>EMAIL</th>
+                        <th>MESSAGE</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in feedbacks %}
+                    <tr>
+                        <td>#{{f.id}}</td>
+                        <td>{{f.user_name}}</td>
+                        <td>{{f.user_email}}</td>
+                        <td style="max-width: 400px; word-wrap: break-word;">{{f.message}}</td>
+                        <td>{{f.created_at}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Tab Switching and Filtering Logic
+    function switchView(sectionId, filterType) {
+        
+        // Hide all sections
+        document.querySelectorAll('.tab-section').forEach(sec => {
+            sec.classList.remove('active');
+        });
+        
+        // Show target section
+        document.getElementById('section-' + sectionId).classList.add('active');
+
+        // Reset search boxes
+        document.getElementById('propertySearch').value = '';
+        
+        // Handle specific property filters if clicked from VERIFIED or BOOKINGS card
+        if (sectionId === 'properties') {
+            let rows = document.querySelectorAll("#propertyTable tbody tr");
+            let title = document.getElementById("property-title");
+
+            rows.forEach(row => {
+                let statusText = row.querySelector('.status-col').innerText.toLowerCase();
+                let verifiedText = row.querySelector('.verified-col').innerText.toLowerCase();
+
+                if (filterType === 'all') {
+                    row.style.display = "";
+                    title.innerText = "Viewing: All Properties";
+                } else if (filterType === 'verified') {
+                    row.style.display = verifiedText.includes("verified") ? "" : "none";
+                    title.innerText = "Viewing: Verified Properties";
+                } else if (filterType === 'booked') {
+                    row.style.display = statusText.includes("booked") ? "" : "none";
+                    title.innerText = "Viewing: Booked Properties";
+                }
+            });
+        }
+    }
+
+    // Standard Search Box Logic
+    function setupSearch(inputId, tableId) {
+        document.getElementById(inputId).addEventListener("keyup", function() {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll("#" + tableId + " tbody tr");
+
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+            });
+        });
+    }
+
+    setupSearch("propertySearch", "propertyTable");
+    setupSearch("userSearch", "userTable");
+    setupSearch("feedbackSearch", "feedbackTable");
+</script>
+
+</body>
+</html>

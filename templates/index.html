@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateAxis | AI Real Estate India</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap');
+
+body{
+    background:linear-gradient(135deg,#07111f,#0d1f2d 50%,#132b31);
+    background-size:400% 400%;
+    animation:bg 14s ease infinite;
+    font-family:'Rajdhani',sans-serif;
+    color:#e2e8f0;
+    margin:0;
+    min-height:100vh;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+.nav{
+    padding:18px clamp(18px,5vw,64px);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(10,10,20,.8);
+    backdrop-filter:blur(12px);
+    position:sticky;
+    top:0;
+    z-index:2;
+}
+
+.logo{
+    font-family:'Orbitron';
+    font-size:22px;
+}
+
+.btn{
+    padding:10px 18px;
+    border-radius:20px;
+    border:1px solid cyan;
+    background:transparent;
+    color:white;
+    text-decoration:none;
+    margin-left:10px;
+    cursor:pointer;
+    display:inline-block;
+    font-family:inherit;
+    font-size:15px;
+}
+
+.hero{
+    text-align:center;
+    padding:clamp(56px,10vw,110px) 20px 50px;
+    background:radial-gradient(circle at 50% 0%,rgba(25,197,190,.16),transparent 55%);
+}
+
+.hero p{
+    color:#9fb2be;
+    font-size:18px;
+}
+
+.ai-search-wrapper{
+    width:min(760px,92vw);
+    margin:30px auto 0;
+}
+
+.ai-search-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px;
+    background:rgba(5,12,20,.88);
+    border:1px solid rgba(72,220,214,.35);
+    border-radius:18px;
+    box-shadow:
+        0 0 25px rgba(0,220,210,.08),
+        inset 0 0 20px rgba(0,0,0,.35);
+    backdrop-filter:blur(16px);
+    transition:.25s ease;
+}
+
+.ai-search-box:focus-within{
+    border-color:#55e6df;
+    box-shadow:
+        0 0 0 3px rgba(85,230,223,.08),
+        0 0 30px rgba(0,220,210,.15);
+}
+
+.ai-icon{
+    font-size:22px;
+    padding-left:12px;
+    color:#55e6df;
+}
+
+.ai-search-input{
+    flex:1;
+    min-width:0;
+    padding:14px 5px;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:#fff;
+    font-family:'Rajdhani',sans-serif;
+    font-size:17px;
+}
+
+.ai-search-input::placeholder{
+    color:#81939d;
+}
+
+.ai-search-button{
+    border:0;
+    border-radius:13px;
+    padding:13px 22px;
+    background:linear-gradient(135deg,#18c9c0,#36e0d6);
+    color:#031014;
+    font-family:'Orbitron',sans-serif;
+    font-weight:700;
+    cursor:pointer;
+    transition:.25s ease;
+}
+
+.ai-search-button:hover{
+    transform:translateY(-1px);
+    box-shadow:0 0 20px rgba(54,224,214,.3);
+}
+
+.ai-hint{
+    margin-top:12px;
+    color:#8298a4;
+    font-size:14px;
+}
+
+.ai-hint span{
+    color:#55dcd5;
+}
+
+/* FEEDBACK MODAL CSS */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-card {
+    background: rgba(10, 20, 30, 0.95);
+    border: 1px solid rgba(72, 220, 214, 0.4);
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 0 30px rgba(0, 220, 210, 0.2);
+    text-align: center;
+}
+
+.modal-card h3 { 
+    color: #55e6df; 
+    margin-top: 0; 
+    font-family: 'Orbitron', sans-serif; 
+}
+
+.modal-card p { 
+    color: #9fb2be; 
+    font-size: 15px; 
+    margin-bottom: 20px; 
+}
+
+.modal-card textarea {
+    width: 100%; height: 100px;
+    background: rgba(5, 12, 20, 0.8);
+    border: 1px solid rgba(72, 220, 214, 0.3);
+    border-radius: 10px;
+    color: white; padding: 12px; margin-bottom: 20px;
+    font-family: inherit; resize: none; outline: none;
+    box-sizing: border-box;
+}
+
+.modal-card textarea:focus { border-color: #55e6df; }
+
+.modal-btn-group { display: flex; gap: 10px; }
+.modal-btn-group .btn { flex: 1; margin: 0; text-align: center; box-sizing: border-box; }
+.btn-skip { border-color: #81939d; color: #81939d; }
+.btn-skip:hover { background: rgba(255,255,255,0.1); }
+
+@media(max-width:640px){
+    .ai-search-box{ padding:7px; }
+    .ai-icon{ padding-left:8px; }
+    .ai-search-input{ font-size:15px; }
+    .ai-search-button{ padding:12px 15px; font-size:12px; }
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:25px;
+    padding:20px clamp(18px,5vw,64px) 64px;
+}
+
+.card{
+    background:rgba(0,0,0,.5);
+    padding:15px;
+    border-radius:20px;
+    border:1px solid rgba(102,226,220,.14);
+    box-shadow:0 18px 45px rgba(0,0,0,.18);
+}
+
+.card img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+    border-radius:15px;
+}
+
+.empty{
+    grid-column:1/-1;
+    padding:48px 20px;
+    text-align:center;
+    color:#a9bac3;
+    border:1px dashed rgba(150,220,215,.3);
+    border-radius:18px;
+}
+
+.pending{
+    color:#fbbf24;
+    font-size:13px;
+}
+
+@media (max-width:640px){
+    .nav{align-items:flex-start;gap:14px;flex-direction:column;}
+    .nav > div:last-child{display:flex;flex-wrap:wrap;gap:8px;}
+    .btn{margin-left:0;padding:8px 12px;}
+    .ai-search-wrapper{width:100%;box-sizing:border-box;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+    <div class="logo">ESTATEAXIS</div>
+
+    <div>
+        <a href="/" class="btn">HOME</a>
+        <a href="/map" class="btn">MAP</a>
+        <a href="/about" class="btn">ABOUT US</a>
+        {% if session.get('role') == 'seller' %}<a href="/add_property" class="btn">LIST</a>{% endif %}
+        {% if session.get('role') == 'admin' %}<a href="/admin" class="btn">ADMIN</a>{% endif %}
+        {% if session.get('user_id') %}
+            <button onclick="document.getElementById('feedbackModal').style.display='flex'" class="btn">LOGOUT</button>
+        {% else %}
+            <a href="/login" class="btn">LOGIN</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="hero">
+    <h1>AI POWERED REAL ESTATE</h1>
+    <p>Verified homes, apartments, villas, and plots in one trusted marketplace.</p>
+
+    <div class="ai-search-wrapper">
+        <form method="POST" action="/search" class="ai-search-box">
+            <div class="ai-icon">⌕</div>
+
+            <input
+                type="text"
+                name="query"
+                class="ai-search-input"
+                placeholder="Ask AI: 2BHK under ₹50 lakh in Pune..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" class="ai-search-button">
+                SEARCH
+            </button>
+        </form>
+
+        <div class="ai-hint">
+            Try:
+            <span>2BHK under ₹50 lakh in Pune</span>
+            ·
+            <span>Villa near Hinjewadi</span>
+            ·
+            <span>Plot under ₹30 lakh</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+    {% for p in properties %}
+    <div class="card">
+        {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/' + p.image) }}">
+        {% endif %}
+
+        <h3>{{p.title}}</h3>
+
+        {% if not p.verified %}
+        <p class="pending">Pending administrator review</p>
+        {% endif %}
+
+        <p>📍 {{p.address}}, {{p.city}}</p>
+        <p>₹{{p.price}} · {{p.property_type}} · {{p.area}} sq ft</p>
+        <p>👤 {{p.seller_name}}</p>
+        <p>📞 {{p.seller_contact}}</p>
+
+        <a href="tel:{{p.seller_contact}}" class="btn">Call</a>
+        <a href="https://wa.me/91{{p.seller_contact|replace(' ', '')}}" class="btn">Message</a>
+        
+        <a href="/buy/{{p.id}}" class="btn">BUY NOW</a>
+    </div>
+    {% else %}
+    <div class="empty">
+        <h2>No verified properties yet</h2>
+        <p>Try a different search or check back after the next listing review.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div id="feedbackModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3>LEAVE FEEDBACK</h3>
+        <p>How was your experience on EstateAxis?</p>
+        
+        <form action="/submit-feedback" method="POST">
+            <textarea name="message" placeholder="Write your feedback here..." required></textarea>
+            
+            <div class="modal-btn-group">
+                <a href="/logout" class="btn btn-skip">SKIP</a>
+                
+                <button type="submit" class="btn" style="background:linear-gradient(135deg,#18c9c0,#36e0d6); color:#031014; border:none; font-weight:bold; font-family:'Orbitron', sans-serif;">
+                    SUBMIT & LOGOUT
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    window.onclick = function(event) {
+        let modal = document.getElementById('feedbackModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
